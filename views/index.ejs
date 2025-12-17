@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academia — Gerenciamento</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <h1>Academia</h1>
+    <div class="navbar-actions">
+      <button class="btn btn-primary" onclick="abrirModalPlano()">+ Plano</button>
+      <button class="btn btn-success" onclick="abrirModalMembro()">+ Membro</button>
+      <button class="btn btn-secondary" onclick="abrirModalMatricula()">+ Matrícula</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <ul>
+        <li><a href="#" onclick="showSection('planos')" class="active">Planos</a></li>
+        <li><a href="#" onclick="showSection('membros')">Membros</a></li>
+        <li><a href="#" onclick="showSection('matriculas')">Matrículas</a></li>
+      </ul>
+
+      <hr>
+
+      <p>Total de Planos: <strong><%= planos.length %></strong></p>
+      <p>Total de Membros: <strong><%= membros.length %></strong></p>
+      <p>Total de Matrículas: <strong><%= matriculas.length %></strong></p>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- PLANOS -->
+      <section id="secao-planos" class="content-section active">
+        <% if (planos.length === 0) { %>
+          <p>Nenhum plano cadastrado.</p>
+        <% } else { %>
+          <div class="cards-grid">
+            <% planos.forEach(plano => { %>
+              <div class="card">
+                <h3><%= plano.nome %></h3>
+                <p>Preço: R$ <%= plano.preco %></p>
+                <p>Duração: <%= plano.duracao_meses %> meses</p>
+                <div class="card-actions">
+                  <button class="btn btn-primary"
+                    onclick="editarPlano('<%= plano.id %>', '<%= plano.nome %>', '<%= plano.preco %>', '<%= plano.duracao_meses %>')">
+                    Editar
+                  </button>
+                  <form method="POST" action="/planos/<%= plano.id %>/deletar" style="display:inline;">
+                    <button class="btn btn-danger">Excluir</button>
+                  </form>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+
+      <!-- MEMBROS -->
+      <section id="secao-membros" class="content-section">
+        <% if (membros.length === 0) { %>
+          <p>Nenhum membro cadastrado.</p>
+        <% } else { %>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% membros.forEach(m => { %>
+                <tr>
+                  <td><%= m.nome %></td>
+                  <td><%= m.email %></td>
+                  <td><%= m.status %></td>
+                  <td>
+                    <button class="btn btn-primary"
+                      onclick="editarMembro('<%= m.id %>', '<%= m.nome %>', '<%= m.email %>', '<%= m.status %>')">
+                      Editar
+                    </button>
+                    <form method="POST" action="/membros/<%= m.id %>/deletar" style="display:inline;">
+                      <button class="btn btn-danger">Excluir</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </section>
+
+      <!-- MATRICULAS -->
+      <section id="secao-matriculas" class="content-section">
+        <% if (matriculas.length === 0) { %>
+          <p>Nenhuma matrícula cadastrada.</p>
+        <% } else { %>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Membro</th>
+                <th>Plano</th>
+                <th>Início</th>
+                <th>Vencimento</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% matriculas.forEach(mat => { %>
+                <tr>
+                  <td><%= mat.membro.nome %></td>
+                  <td><%= mat.plano.nome %></td>
+                  <td><%= new Date(mat.data_inicio).toLocaleDateString() %></td>
+                  <td><%= new Date(mat.data_vencimento).toLocaleDateString() %></td>
+                  <td><%= mat.status %></td>
+                  <td>
+                    <button class="btn btn-primary"
+                      onclick="editarMatricula('<%= mat.id %>', '<%= mat.membro_id %>', '<%= mat.plano_id %>', '<%= new Date(mat.data_inicio).toISOString().substring(0,10) %>', '<%= mat.status %>')">
+                      Editar
+                    </button>
+                    <form method="POST" action="/matriculas/<%= mat.id %>/deletar" style="display:inline;">
+                      <button class="btn btn-danger">Excluir</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL PLANO -->
+  <div class="modal" id="modalPlano">
+    <div class="modal-content">
+      <h2 id="tituloModalPlano">Novo Plano</h2>
+      <form id="formPlano" method="POST" action="/planos">
+        <input type="hidden" id="planoId" name="id">
+        <label>Nome:</label>
+        <input type="text" id="planoNome" name="nome" required>
+        <label>Preço:</label>
+        <input type="number" id="planoPreco" name="preco" step="0.01" required>
+        <label>Duração (meses):</label>
+        <input type="number" id="planoDuracao" name="duracao_meses" required>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <button type="button" class="btn btn-danger" onclick="fecharModal('modalPlano')">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MEMBRO -->
+  <div class="modal" id="modalMembro">
+    <div class="modal-content">
+      <h2 id="tituloModalMembro">Novo Membro</h2>
+      <form id="formMembro" method="POST" action="/membros">
+        <input type="hidden" id="membroId" name="id">
+        <label>Nome:</label>
+        <input type="text" id="membroNome" name="nome" required>
+        <label>Email:</label>
+        <input type="email" id="membroEmail" name="email" required>
+        <label>Status:</label>
+        <select id="membroStatus" name="status">
+          <option value="ativo">Ativo</option>
+          <option value="inativo">Inativo</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <button type="button" class="btn btn-danger" onclick="fecharModal('modalMembro')">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MATRÍCULA -->
+  <div class="modal" id="modalMatricula">
+    <div class="modal-content">
+      <h2 id="tituloModalMatricula">Nova Matrícula</h2>
+      <form id="formMatricula" method="POST" action="/matriculas">
+        <input type="hidden" id="matriculaId" name="id">
+
+        <label>Membro:</label>
+        <select id="matriculaMembro" name="membro_id" required>
+          <% membros.forEach(m => { %>
+            <option value="<%= m.id %>"><%= m.nome %></option>
+          <% }) %>
+        </select>
+
+        <label>Plano:</label>
+        <select id="matriculaPlano" name="plano_id" required>
+          <% planos.forEach(p => { %>
+            <option value="<%= p.id %>"><%= p.nome %></option>
+          <% }) %>
+        </select>
+
+        <label>Data de Início:</label>
+        <input type="date" id="matriculaData" name="data_inicio" required>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <button type="button" class="btn btn-danger" onclick="fecharModal('modalMatricula')">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
